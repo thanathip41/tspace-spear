@@ -274,6 +274,7 @@ const resolveTypeErrorOnly = (type: Type): string => {
 
 const formatExampleErrorsValue = (v: any): string => {
   if (v === "never") return "[]";
+  if(v == null) return "undefined"
   return `[${v
     .replace(/\s*\|\s*/g, ", ")
     .replace(/;\s*(?=\w+\s*:)/g, ", ")
@@ -296,7 +297,8 @@ const extractPropertyType = (type: Type, key: string, node: ParameterDeclaration
 };
 
 const formatExampleValue = (v: any): string => {
-  if (v === "{}" || v === null || v === "null") {
+  //@ts-ignore
+  if (v === {} || v === "{}" || v === null || v === "null") {
     return v === "{}" ? "{}" : "null";
   }
   if (v === undefined || v === "undefined") return "undefined";
@@ -400,8 +402,18 @@ const transformMockData = (obj: any): any => {
     }
 
     if (value && typeof value === "object") {
-      const isEmpty = Object.keys(value).length === 0 || "[x: string]" in value;
-      result[key] = isEmpty ? undefined : transformMockData(value);
+      const isEmpty = Object.keys(value).length === 0;
+      if(isEmpty) {
+        result[key] = undefined;
+        continue;
+      }
+
+      if("[x: string]" in value) {
+        delete value['[x: string]'];
+      }
+
+      result[key] = transformMockData(value);
+
       continue;
     }
 
@@ -650,6 +662,23 @@ export const generateRoutes = async (globalPrefix: string, options: Options): Pr
     return `\n  "${path}": {\n  ${methodBlock}\n  }`;
   }).join(",\n");
 
+  
+  const baseRouter = await transformBaseContract('app');
+
+  const baseRouterMapValues = Object.entries(baseRouter).map(([path, methods]) => {
+    const methodBlock = Object.entries(methods as any).map(([method, c]: any) => `
+    ${method}: {
+      params: ${formatExampleValue(c.params)},
+      query: ${formatExampleValue(c.query)},
+      body: ${formatExampleValue(c.body)},
+      files: ${formatExampleValue(c.files)},
+      headers: ${formatExampleValue(c.headers)},
+      response: ${formatExampleValue(c.response)},
+      errors: ${formatExampleErrorsValue(c.errors)}
+    }`).join(",\n");
+    return `\n  "${path}": {\n  ${methodBlock}\n  }`;
+  }).join(",\n");
+
   const output = `// @ts-nocheck
 // AUTO GENERATED FILE
 // DO NOT EDIT
@@ -662,6 +691,7 @@ ${routeMapTypes}
 export type AppRoute = keyof AppRoutes;
 
 export const appRoutes = {
+${baseRouterMapValues}
 ${routerMapValues}
 };
 `;
@@ -717,6 +747,6 @@ export const transformBaseContract = async (complie: string): Promise<any> => {
   const typeText = contractType.getText();
   const parsed = parseBaseContractTypeString(typeText);
   const mock =  transformMockData(parsed);
-
+  
   return mock;
 };
