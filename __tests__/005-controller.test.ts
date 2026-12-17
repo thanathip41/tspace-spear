@@ -26,8 +26,8 @@ class ItemsController {
   }
 
   @Get("/:id")
-  show({ res, params }: T.Context<{ params: { id: number } }>) {
-    const item = this.items.find((i) => i.id === params.id);
+  show({ res, params }: T.Context<{ params: { id: string } }>) {
+    const item = this.items.find((i) => i.id === +params.id);
     if (!item) {
       throw res.notFound("Item not found");
     }
@@ -46,8 +46,8 @@ class ItemsController {
     res,
     params,
     body,
-  }: T.Context<{ params: { id: number }; body: { name: string } }>) {
-    const index = this.items.findIndex((i) => i.id === params.id);
+  }: T.Context<{ params: { id: string }; body: { name: string } }>) {
+    const index = this.items.findIndex((i) => i.id === +params.id);
     if (index === -1) {
       throw res.notFound("Item not found");
     }
@@ -60,8 +60,8 @@ class ItemsController {
     res,
     params,
     body,
-  }: T.Context<{ params: { id: number }; body: { name?: string } }>) {
-    const index = this.items.findIndex((i) => i.id === params.id);
+  }: T.Context<{ params: { id: string }; body: { name?: string } }>) {
+    const index = this.items.findIndex((i) => i.id === +params.id);
     if (index === -1) {
       throw res.notFound("Item not found");
     }
@@ -70,8 +70,8 @@ class ItemsController {
   }
 
   @Delete("/:id")
-  remove({ res, params }: T.Context<{ params: { id: number } }>) {
-    const index = this.items.findIndex((i) => i.id === params.id);
+  remove({ res, params }: T.Context<{ params: { id: string } }>) {
+    const index = this.items.findIndex((i) => i.id === +params.id);
     if (index === -1) {
       throw res.notFound("Item not found");
     }
@@ -93,8 +93,8 @@ class ProductsController {
   }
 
   @Get("/:id")
-  getProduct({ res, params }: T.Context<{ params: { id: number } }>) {
-    const product = this.products.find((p) => p.id === params.id);
+  getProduct({ res, params }: T.Context<{ params: { id: string } }>) {
+    const product = this.products.find((p) => p.id === +params.id);
     if (!product) {
       throw res.notFound("Product not found");
     }

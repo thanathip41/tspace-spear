@@ -80,8 +80,8 @@ class StreamController {
 @Controller("/file")
 class FileController {
   @Get("/download/:size")
-  download({ params }: T.Context<{ params: { size: number } }>) {
-    const size = params.size;
+  download({ params }: T.Context<{ params: { size: string } }>) {
+    const size = +params.size;
 
     return {
       message: `Generating ${size}KB file`,

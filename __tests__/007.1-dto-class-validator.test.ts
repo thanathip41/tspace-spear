@@ -80,8 +80,8 @@ class UsersController {
   }
 
   @Get("/:id")
-  show({ res, params }: T.Context<{ params: { id: number } }>): any {
-    const user = this.users.find((u) => u.id === params.id);
+  show({ res, params }: T.Context<{ params: { id: string } }>): any {
+    const user = this.users.find((u) => u.id === +params.id);
     if (!user) {
       throw res.notFound("User not found");
     }
@@ -102,8 +102,8 @@ class UsersController {
     res,
     params,
     body,
-  }: T.Context<{ params: { id: number }; body: UpdateUserDto }>): any {
-    const index = this.users.findIndex((u) => u.id === params.id);
+  }: T.Context<{ params: { id: string }; body: UpdateUserDto }>): any {
+    const index = this.users.findIndex((u) => u.id === +params.id);
     if (index === -1) {
       throw res.notFound("User not found");
     }

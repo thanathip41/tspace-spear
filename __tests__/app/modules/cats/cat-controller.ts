@@ -44,9 +44,9 @@ class CatController {
   }
 
   @Get('/:id')
-  public async show({ res, params }: T.Context<{ params: { id: number } }>) {
+  public async show({ res, params }: T.Context<{ params: { id: string } }>) {
 
-    const cat = this.catService.show(params.id);
+    const cat = this.catService.show(+params.id);
 
     if(cat == null) {
       throw res.notFound('not found cat')
@@ -80,11 +80,11 @@ class CatController {
     params,
     body,
   }: T.Context<{
-    params: { id: number };
+    params: { id: string };
     body: UpdateCatDto;
   }>) {
   
-    const cat = this.catService.update(params.id,body);
+    const cat = this.catService.update(+params.id,body);
 
     if(cat == null) {
       throw res.notFound('not found cat')
@@ -97,9 +97,9 @@ class CatController {
   }
 
   @Delete('/:id')
-  public async remove({ res, params }: T.Context<{ params: { id: number } }>) {
+  public async remove({ res, params }: T.Context<{ params: { id: string } }>) {
    
-    const cat = this.catService.remove(params.id);
+    const cat = this.catService.remove(+params.id);
 
      if(cat == null) {
       throw res.notFound('not found cat')

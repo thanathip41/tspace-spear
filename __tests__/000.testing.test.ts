@@ -53,8 +53,8 @@ class UsersController {
   }
 
   @Get("/:id")
-  show({ res, params }: T.Context<{ params: { id: number } }>) {
-    const user = this.userService.findById(params.id);
+  show({ res, params }: T.Context<{ params: { id: string } }>) {
+    const user = this.userService.findById(+params.id);
     if (!user) {
       throw res.notFound("User not found");
     }

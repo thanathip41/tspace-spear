@@ -79,7 +79,7 @@ if (res.ok) {
 
 ## E2E with Controllers (Auto-Generated Types)
 
-When using controllers, enable `preRouteTypes` to generate types automatically:
+When using controllers, enable `complieRoutes` to generate types automatically:
 
 ```typescript
 // server.ts
@@ -102,12 +102,18 @@ class UserController {
   }
 }
 
-// App with preRouteTypes
 const app = new Spear({
   controllers: {
     folder: `${__dirname}/controllers`,
-    name: /controller\.(ts|js)$/,
-    preRouteTypes: true  // ✅ Enable auto type generation!
+    name: /controller\.(ts|js)$/
+  }
+})
+// ✅ Enable auto type generation!
+.compileRoutes({
+  exportName : 'app',
+  controller : {
+    folder : `${__dirname}/controllers`, 
+    name :  /controller\.(ts|js)$/i,  
   }
 });
 
@@ -151,8 +157,14 @@ class TodoController {
 const app = new Spear({
   controllers: {
     folder: `${__dirname}/controllers`,
-    name: /controller\.(ts|js)$/,
-    preRouteTypes: true
+    name: /controller\.(ts|js)$/
+  }
+})
+.compileRoutes({
+  exportName : 'app',
+  controller : {
+    folder : `${__dirname}/controllers`, 
+    name :  /controller\.(ts|js)$/i,  
   }
 });
 
@@ -230,7 +242,7 @@ const res = await client.get('/users/:userId/posts/:postId', {
 @Controller('/users')
 class UserController {
   @Get('/:id')
-  show({ params }: T.Context<{ params: { id: number } }>) {
+  show({ params }: T.Context<{ params: { id: string } }>) {
     return { user: { id: params.id, name: 'Alice' } };
   }
 }
@@ -341,7 +353,7 @@ const app = new Spear()
 type BaseAPI = typeof app.baseContract;
 // { "/health": { GET: {...} } }
 
-// compiledContract = routes from compiler (preRouteTypes)
+// compiledContract = routes from compiler (compileRoutes)
 type CompiledAPI = typeof app.compiledContract;
 // { "/users": {...}, "/users/:id": {...} }
 
@@ -356,12 +368,17 @@ type FullAPI = typeof app.contract;
 const app = new Spear({
   controllers: {
     folder: `${__dirname}/controllers`,
-    name: /controller\.(ts|js)$/,
-    preRouteTypes: true  // Generate types
+    name: /controller\.(ts|js)$/
+  }
+})
+.compileRoutes({
+  exportName : 'app',
+  controller : {
+    folder : `${__dirname}/controllers`, 
+    name :  /controller\.(ts|js)$/i,  
   }
 })
 .useSwagger({
-  complie: 'app',  // Use compiled contract for Swagger docs
   path: '/api/docs',
   options: {
     decoratedOnly: false  // Show all routes
@@ -378,9 +395,8 @@ const app = new Spear({
 |---------|------|
 | Get contract type | `type API = typeof app.contract` |
 | Create typed client | `new ApiClient<API>('http://...')` |
-| Enable controller types | `preRouteTypes: true` |
 | Extend context | `declare module "tspace-spear" { interface ContextExtensions { user?: User } }` |
-| Swagger with types | `useSwagger({ complie: 'app' })` |
+| Swagger with types | `compileRoutes(...)` |
 
 ## Common Mistakes
 

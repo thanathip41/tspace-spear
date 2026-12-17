@@ -103,7 +103,7 @@ export class ParserFactory {
     return cookies;
   }
 
-  public async swagger(doc: T.Swagger.Doc & { baseContract : Record<string,any> | undefined }) {
+  public async swagger(doc: T.Swagger.Doc) {
 
     const buildSchema = (example: any): Record<string, any> => {
       if (example == null) {
@@ -307,8 +307,7 @@ export class ParserFactory {
 
         //@ts-ignore
         const preRoute = ({
-          ...appRoutes, 
-          ...doc.baseContract
+          ...appRoutes,
         })?.[pathWithoutGlobalPrefix]?.[r.method] as any
 
         if (paths[path] == null) {

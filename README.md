@@ -636,12 +636,17 @@ import CatController from './cat-controller.ts'
     // if you want to import controllers with a directory can you follow the example
     // controllers : {
     //   folder : `${__dirname}/controllers`, // nestjs style `${__dirname}/modules/*`
-    //   name :  /controller\.(ts|js)$/i,
+    //   name :  /controller\.(ts|js)$/i
+  })
 
-    //   *Auto-generate route metadata for type-safe E2E usage, 
-    //   *and swagger documentation. By default if use .useSwagger() in app no need to set any description 
-    //   preRouteTypes : true 
-    // }
+  // *Auto-generate route metadata for type-safe E2E usage, 
+  // *and swagger documentation. By default if use .useSwagger() in app no need to set any description 
+  app.compileRoutes({
+    exportName : 'app',
+    controller : {
+      folder : `${__dirname}/controllers`, 
+      name :  /controller\.(ts|js)$/i,  
+    }
   })
 
   app.useBodyParser()
@@ -714,9 +719,16 @@ import { Spear } from "tspace-spear";
     controllers : {
       folder : `${__dirname}/controllers`,
       name :  /controller\.(ts|js)$/i,
-      preRouteTypes : true 
     }
   });
+  
+  app.compileRoutes({
+    exportName : 'app',
+    controller : {
+      folder : `${__dirname}/controllers`, 
+      name :  /controller\.(ts|js)$/i,  
+    }
+  })
   
   app.useSwagger();
 
@@ -1766,12 +1778,18 @@ const app = new Spear({
   controllers: {
       folder : `${__dirname}/controllers/*`,
       name:/controller\.(ts|js)$/i,
-      // don't forget to set this option for auto-generate route metadata for type-safe E2E usage, 
-      // and swagger documentation. By default if use .useSwagger() in app no need to set any description
-      preRouteTypes: true
   }
 })
 
+// don't forget to set this option for auto-generate route metadata for type-safe E2E usage, 
+// and swagger documentation. By default if use .useSwagger() in app no need to set any description
+app.compileRoutes({
+  exportName : 'app',
+  controller : {
+    folder : `${__dirname}/controllers`, 
+    name :  /controller\.(ts|js)$/i,  
+  }
+})
 app.useGlobalPrefix('api');
 app.useBodyParser();
 app.listen(8000 , () => console.log(`Server is now listening http://localhost:8000`));

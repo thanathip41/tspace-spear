@@ -50,8 +50,8 @@ class PublicController {
   }
 
   @Get("/:id")
-  show({ res, params }: T.Context<{ params: { id: number } }>) {
-    const item = this.items.find((i) => i.id === params.id);
+  show({ res, params }: T.Context<{ params: { id: string } }>) {
+    const item = this.items.find((i) => i.id === +params.id);
     if (!item) {
       throw res.notFound("Item not found");
     }
@@ -76,8 +76,8 @@ class ProtectedController {
 
   @Get("/:id")
   @Middleware(authMiddleware)
-  show({ res, params }: T.Context<{ params: { id: number } }>) {
-    const item = this.items.find((i) => i.id === params.id);
+  show({ res, params }: T.Context<{ params: { id: string } }>) {
+    const item = this.items.find((i) => i.id === +params.id);
     if (!item) {
       throw res.notFound("Item not found");
     }

@@ -20,31 +20,6 @@ const METHODS = [
 ] as const;
 
 type Method = typeof METHODS[number];
-
-const parseValue = (value: string): any => {
-  const len = value.length;
-
-  if (len === 0) return value;
-
-  let i = 0;
-
-  if (value.charCodeAt(0) === 45) {
-    i = 1;
-    if (len === 1) return value;
-  }
-
-  for (; i < len; i++) {
-    const c = value.charCodeAt(i);
-
-    if (c < 48 || c > 57) {
-      return value;
-    }
-  }
-
-  const num = Number(value);
-
-  return Number.isSafeInteger(num) ? num : value;
-};
 export class FastRouter {
   private trees: Record<string, Node> = Object.create(null);
   private _routes: T.Route[] = [] 
@@ -250,7 +225,7 @@ export class FastRouter {
         }
 
         if (node.param) {
-          params[node.param.paramName!] = parseValue(part);
+          params[node.param.paramName!] = part;
           node = node.param
           start = i + 1
 

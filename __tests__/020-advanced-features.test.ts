@@ -67,8 +67,8 @@ class PrefixController {
   }
 
   @Get("/:id")
-  get({ params, res }: T.Context<{ params: { id: number } }>) {
-    const user = this.users.find((u) => u.id === params.id);
+  get({ params, res }: T.Context<{ params: { id: string } }>) {
+    const user = this.users.find((u) => u.id === +params.id);
     if (!user) {
       throw res.notFound("User not found");
     }

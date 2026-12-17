@@ -394,19 +394,24 @@ const app = new Spear({
 
 ---
 
-## Swagger with preRouteTypes (Auto-Generated)
+## Swagger with ComplieRoutes (Auto-Generated)
 
 ```typescript
 // Auto-generate Swagger from controllers
 const app = new Spear({
   controllers: {
     folder: `${__dirname}/controllers`,
-    name: /controller\.(ts|js)$/,
-    preRouteTypes: true  // Enable type generation
+    name: /controller\.(ts|js)$/
+  }
+})
+.compileRoutes({
+  exportName : 'app',
+  controller : {
+    folder : `${__dirname}/controllers`, 
+    name :  /controller\.(ts|js)$/i,  
   }
 })
 .useSwagger({
-  complie: 'app',  // Use compiled contract (auto from controllers)
   options: {
     decoratedOnly: false  // Show ALL routes
   }

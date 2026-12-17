@@ -141,8 +141,8 @@ class UsersController {
   }
 
   @Get("/:id")
-  show({ res, params }: T.Context<{ params: { id: number } }>) {
-    const user = this.userService.findById(params.id);
+  show({ res, params }: T.Context<{ params: { id: string } }>) {
+    const user = this.userService.findById(+params.id);
     if (!user) {
       throw res.notFound("User not found");
     }
@@ -172,7 +172,7 @@ class UsersController {
 
   @Put("/:id")
   update({ res, params, body }: T.Context) {
-    const user = this.userService.update(params.id as number, body);
+    const user = this.userService.update(+params.id, body);
     if (!user) {
       throw res.notFound("User not found");
     }
@@ -181,7 +181,7 @@ class UsersController {
 
   @Delete("/:id")
   remove({ res, params }: T.Context) {
-    const deleted = this.userService.delete(params.id as number);
+    const deleted = this.userService.delete(+params.id as number);
     if (!deleted) {
       throw res.notFound("User not found");
     }
@@ -205,8 +205,8 @@ class ProductsController {
   }
 
   @Get("/:id")
-  show({ res, params }: T.Context<{ params: { id: number } }>) {
-    const product = this.productService.findById(params.id);
+  show({ res, params }: T.Context<{ params: { id: string } }>) {
+    const product = this.productService.findById(+params.id);
     if (!product) {
       throw res.notFound("Product not found");
     }
@@ -227,7 +227,7 @@ class ProductsController {
 
   @Delete("/:id")
   remove({ res, params }: T.Context) {
-    const deleted = this.productService.delete(params.id as number);
+    const deleted = this.productService.delete(+params.id);
     if (!deleted) {
       throw res.notFound("Product not found");
     }
@@ -262,8 +262,8 @@ class OrdersController {
   }
 
   @Get("/:id")
-  show({ res, params }: T.Context<{ params: { id: number } }>) {
-    const order = this.orderService.findById(params.id);
+  show({ res, params }: T.Context<{ params: { id: string } }>) {
+    const order = this.orderService.findById(+params.id);
     if (!order) {
       throw res.notFound("Order not found");
     }
@@ -276,12 +276,12 @@ class OrdersController {
   @Get("/user/:userId")
   findByUser({ res, params }: T.Context<{ params: { userId: number } }>) {
     // Verify user exists
-    const user = this.userService.findById(params.userId);
+    const user = this.userService.findById(+params.userId);
     if (!user) {
       throw res.notFound("User not found");
     }
 
-    const orders = this.orderService.findByUserId(params.userId);
+    const orders = this.orderService.findByUserId(+params.userId);
     return { orders, user };
   }
 }

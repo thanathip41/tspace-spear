@@ -560,11 +560,17 @@ import CatController from './cat-controller.ts'
     // controllers : {
     //   folder : `${__dirname}/controllers`, // nestjs style `${__dirname}/modules/*`
     //   name :  /controller\.(ts|js)$/i,
-
-    //   *Auto-generate route metadata for type-safe E2E usage, 
-    //   *and swagger documentation. By default if use .useSwagger() no need to set any description 
-    //   preRouteTypes : true 
     // }
+  })
+
+ // *Auto-generate route metadata for type-safe E2E usage, 
+ // *and swagger documentation. By default if use .useSwagger() no need to set any description
+  app.compileRoutes({
+    exportName : 'app',
+    controller : {
+      folder : `${__dirname}/controllers`, 
+      name :  /controller\.(ts|js)$/i,  
+    }
   })
 
   app.useBodyParser()
@@ -637,7 +643,6 @@ import { Spear } from "tspace-spear";
     controllers : {
       folder : `${__dirname}/controllers`,
       name :  /controller\.(ts|js)$/i,
-      preRouteTypes : true 
     }
   });
   
@@ -1598,7 +1603,7 @@ class CatController {
   }
 
   @Get('/:id')
-  public async show({ res, params }: T.Context<{ params: { id: number } }>) : Promise<{
+  public async show({ res, params }: T.Context<{ params: { id: string } }>) : Promise<{
     cat : Cat
   }> {
     const cat = cats.find((d) => d.id === Number(params.id));
@@ -1638,7 +1643,7 @@ class CatController {
     params,
     body,
   }: T.Context<{
-    params: { id: number };
+    params: { id: string };
     body: Partial<z.infer<typeof catSchemaAction>>;
   }>) {
     const id = Number(params.id);
@@ -1664,7 +1669,7 @@ class CatController {
   }
 
   @Delete('/:id')
-  public async remove({ res, params }: T.Context<{ params: { id: number } }>) {
+  public async remove({ res, params }: T.Context<{ params: { id: string } }>) {
     const id = Number(params.id);
 
     const index = cats.findIndex((d) => d.id === id);
@@ -1690,10 +1695,17 @@ const app = new Spear({
   logger : true,
   controllers: {
       folder : `${__dirname}/controllers/*`,
-      name:/controller\.(ts|js)$/i,
-      // don't forget to set this option for auto-generate route metadata for type-safe E2E usage, 
-      // and swagger documentation. By default if use .useSwagger() in app no need to set any description
-      preRouteTypes: true
+      name:/controller\.(ts|js)$/i
+  }
+})
+
+// don't forget to set this option for auto-generate route metadata for type-safe E2E usage, 
+// and swagger documentation. By default if use .useSwagger() in app no need to set any description
+app.compileRoutes({
+  exportName : 'app',
+  controller : {
+    folder : `${__dirname}/controllers`, 
+    name :  /controller\.(ts|js)$/i,  
   }
 })
 

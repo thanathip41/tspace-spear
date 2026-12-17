@@ -20,9 +20,9 @@ class ClientTestController {
   }
 
   @Get("/delay/:ms")
-  async delay({ params }: T.Context<{ params: { ms: number } }>) {
-    await new Promise((resolve) => setTimeout(resolve, params.ms));
-    return { delayed: true, ms: params.ms };
+  async delay({ params }: T.Context<{ params: { ms: string } }>) {
+    await new Promise((resolve) => setTimeout(resolve, +params.ms));
+    return { delayed: true, ms: +params.ms };
   }
 
   @Get("/large-response")
@@ -42,8 +42,8 @@ class ClientTestController {
   }
 
   @Get("/status/:code")
-  status({ params }: T.Context<{ params: { code: number } }>) {
-    return { status: params.code };
+  status({ params }: T.Context<{ params: { code: string } }>) {
+    return { status: +params.code };
   }
 
   @Get("/json-error")

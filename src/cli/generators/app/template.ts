@@ -6,10 +6,15 @@ const app = new Spear({
     controllers: {
       folder: \`\${__dirname}/modules/*\`,
       name: /controller\\\.(ts|js)$/i,
-
-      // don't forget to set this option for auto-generate route metadata for type-safe E2E usage, 
-      // and swagger documentation. By default if use .useSwagger() in app no need to set any description
-      preRouteTypes: true
+    }
+  })
+  // don't forget to set this option for auto-generate route metadata for type-safe E2E usage, 
+  // and swagger documentation. By default if use .useSwagger() in app no need to set any description
+  app.compileRoutes({
+    exportName : 'app',
+    controller : {
+      folder: \`\${__dirname}/modules/*\`,
+      name: /controller\\\.(ts|js)$/i,
     }
   })
   .cors({

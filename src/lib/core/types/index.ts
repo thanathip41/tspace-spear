@@ -39,11 +39,11 @@ type TContext<
     > = {}
 > = Omit<ContextExtensions, keyof Override> & Override
 
-type THeaders=  Record<string, string | undefined>
+type THeaders<T = Record<string, string | undefined>> = T
 
 type TQuery<T = Record<string, string | undefined>> = T
 
-type TParams<T = Record<string, string | number | undefined>> = T
+type TParams<T = Record<string, string | undefined>> = T
 
 type TBody<T = Record<string, any>> = T;
 
@@ -339,7 +339,7 @@ type TAdapter =
 type TAdapterServer =  typeof Bun | typeof http | typeof net | UWS
 
 type TApplication = {
-    controllers  ?: (new (...args:any) => any)[] | { folder : string ,  name ?: RegExp; preRouteTypes ?: boolean };
+    controllers  ?: (new (...args:any) => any)[] | { folder : string ,  name ?: RegExp; };
     middlewares  ?: TContextHandler[] | { folder : string , name ?: RegExp };
     globalPrefix ?: string;
     logger       ?: boolean;
@@ -468,6 +468,7 @@ type TWSHandler = {
 type Route<
   Params = never,
   Query = never,
+  Headers = never,
   Body = never,
   Files = never,
   Response = unknown,
@@ -475,6 +476,7 @@ type Route<
 > = {
   params: Params;
   query: Query;
+  headers : Headers;
   body: Body;
   files: Files;
   response: Response;
@@ -521,6 +523,7 @@ type ExtractRoute<H, Path extends string> = H extends (ctx: infer C, ...args: an
             : TPrettify<Omit<ParseParams<Path>, keyof P> & P>
         : ParseParams<Path>,
       C extends { query: infer Q } ? Q : never,
+      C extends { headers: infer H } ? H : never,
       C extends { body: infer B } ? B : never,
       C extends { files: infer F } ? F : never,
     ExtractResponse<R>,
@@ -541,9 +544,9 @@ type AddRoute<
 
 export type TExtractParams<Path extends string> = 
     Path extends `${string}:${infer Param}/${infer Rest}`
-        ? { [K in Param]: string | number } & TExtractParams<`/${Rest}`>
+        ? { [K in Param]: string } & TExtractParams<`/${Rest}`>
         : Path extends `${string}:${infer Param}`
-        ? { [K in Param]: string | number }
+        ? { [K in Param]: string }
         : {};
 
 export type TPrettify<T> = {
@@ -583,13 +586,12 @@ export declare namespace T {
     type Response         = TResponse
     type Request          = TRequest
     type Server           = TServer
-
-    type Headers          = THeaders
     type FileInput        = TFile
 
+    type Headers<T = Record<string, string  | undefined>>             = THeaders<T>
     type FileUpload<T = Record<string, TFile[] | undefined>>     = T
     type Cookies<T = Record<string, string | undefined>>         = TCookies<T>
-    type Params<T = Record<string, string | number | undefined>> = TParams<T>
+    type Params<T = Record<string, string | undefined>> = TParams<T>
     type Query<T = Record<string, string  | undefined>>          = TQuery<T>
     type Body<T = Record<string, any>>                           = TBody<T>
     type WS = {

@@ -80,7 +80,7 @@ class ${controllerName} {
     @Get("/:id")
     async show({
         params
-    }: T.Context<{ params: { id: number } }>) {
+    }: T.Context<{ params: { id: string } }>) {
         return this.${toSingular(name)}Service.show(+params.id);
     }
 
@@ -103,7 +103,7 @@ class ${controllerName} {
         params,
         body
     }: T.Context<{
-        params: { id: number };
+        params: { id: string };
         body: Update${dtoName};
     }>) {
 
@@ -117,7 +117,7 @@ class ${controllerName} {
     @Delete("/:id")
     async remove({
         params
-    }: T.Context<{ params: { id: number } }>) {
+    }: T.Context<{ params: { id: string } }>) {
         return this.${toSingular(name)}Service
         .remove(+params.id);
     }

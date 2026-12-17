@@ -13,7 +13,7 @@ class UserController {
   }
 
   @Get('/:id')
-  show({ params }: T.Context<{ params: { id: number } }>) {
+  show({ params }: T.Context<{ params: { id: string } }>) {
     return { id: params.id };
   }
 

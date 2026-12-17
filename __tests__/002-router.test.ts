@@ -18,13 +18,13 @@ describe("Router Unit Tests", () => {
         { id: 2, name: "Jane" },
       ],
     }))
-    .get("/users/:id", (ctx) => ({ userId: ctx.params.id }))
+    .get("/users/:id", (ctx) => ({ userId: +ctx.params.id }))
     .post("/users", (ctx) => ({ created: ctx.body }))
     .put("/users/:id", (ctx) => ({
-      updated: { id: ctx.params.id, ...ctx.body },
+      updated: { id: +ctx.params.id, ...ctx.body },
     }))
     .patch("/users/:id", (ctx) => ({
-      patched: { id: ctx.params.id, ...ctx.body },
+      patched: { id: +ctx.params.id, ...ctx.body },
     }))
     .delete("/users/:id", () => ({ deleted: true }));
 
@@ -36,7 +36,7 @@ describe("Router Unit Tests", () => {
         { id: 2, name: "Mittens" },
       ],
     }))
-    .get("/cats/:id", (ctx) => ({ catId: ctx.params.id }))
+    .get("/cats/:id", (ctx) => ({ catId: +ctx.params.id }))
     .post("/cats", (ctx) => ({ created: ctx.body }));
 
   // Create main app and use routers with dynamic adapter

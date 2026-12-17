@@ -390,7 +390,7 @@ class CatController {
   list() { return { cats: this.catService.findAll() }; }
 
   @Get('/:id')
-  show({ params, res }: T.Context<{ params: { id: number } }>) {
+  show({ params, res }: T.Context<{ params: { id: string } }>) {
     const cat = this.catService.findById(params.id);
     if (!cat) throw res.notFound('Cat not found');
     return { cat };

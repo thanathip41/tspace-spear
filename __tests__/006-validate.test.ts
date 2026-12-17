@@ -131,7 +131,7 @@ class ParamsTestController {
     required: true,
   })
   getAction({ params }: T.Context): any {
-    return { id: params.id, action: params.action };
+    return { id: +params.id, action: params.action };
   }
 }
 

@@ -108,7 +108,7 @@ describe("TSpear E2E Test", () => {
   });
 
   it("should return the cat with id 3", async () => {
-    const res = await client.get("/cats/:id", { params: { id : 3 }});
+    const res = await client.get("/cats/:id", { params: { id : "3" }});
 
     expect(res.ok).to.be.equal(true);
     expect(res.status).to.be.equal(200);
@@ -122,14 +122,14 @@ describe("TSpear E2E Test", () => {
   });
 
   it("should return 404 when getting a cat by id 4", async () => {
-    const res = await client.get("/cats/:id", { params: { id : 44 }})
+    const res = await client.get("/cats/:id", { params: { id : "44" }})
     expect(res.ok).to.be.equal(false);
     expect(res.status).to.be.equal(404);
   });
 
   it("should update the cat with id 3 using PUT", async () => {
     const res = await client.put("/cats/:id", { 
-      params: { id : 3 },
+      params: { id : "3" },
       body : { name : 'update cat PUT' , age : 5 }
     });
 
@@ -146,7 +146,7 @@ describe("TSpear E2E Test", () => {
 
   it("should update the cat with id 3 using PATCH", async () => {
     const res = await client.patch("/cats/:id", { 
-      params: { id : 3 },
+      params: { id : "3" },
       body : { name : 'update cat PATCH' }
     });
   
@@ -162,7 +162,7 @@ describe("TSpear E2E Test", () => {
 
   it("should return 404 when updating the cat with id 4", async () => {
     const res = await client.put("/cats/:id", { 
-      params: { id : 4 },
+      params: { id : "4" },
       body : { name : 'update cat' , age : 5 }
     });
 
@@ -173,7 +173,7 @@ describe("TSpear E2E Test", () => {
   it("should delete the cat with id 3", async () => {
 
     const res = await client.delete("/cats/:id", { 
-      params: { id : 3 }
+      params: { id : "3" }
     });
 
     expect(res.ok).to.be.equal(true);
@@ -186,7 +186,7 @@ describe("TSpear E2E Test", () => {
   it("should return 404 after deleting the cat with id 3", async () => {
 
     const res = await client.delete("/cats/:id", { 
-      params: { id : 3 }
+      params: { id : "3" }
     });
     
     expect(res.ok).to.be.equal(false);

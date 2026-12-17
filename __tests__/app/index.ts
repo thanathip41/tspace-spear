@@ -3,19 +3,23 @@ import { getAdapter } from "./adapter";
 
 const { adapter } = getAdapter();
 
-export const app = new Spear({
+const app = new Spear({
     logger : true,
     adapter,
     controllers: {
         folder : `${__dirname}/modules/*`,
-        name:/controller\.(ts|js)$/i,
-        preRouteTypes: true
+        name:/controller\.(ts|js)$/i
     }
+})
+.compileRoutes({
+  exportName : 'app',
+  controller : {
+    folder : `${__dirname}/modules/*`,
+    name :  /controller\.(ts|js)$/i,  
+  }
 })
 .useGlobalPrefix('api')
 .useBodyParser()
 .useFileUpload()
 
-// app.listen(5000,({ port , server : sCallback }) => {
-//     console.log(`server listening on http://localhost:${port}`);
-// })
+export { app };

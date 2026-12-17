@@ -57,8 +57,8 @@ class UsersController {
       { status: 404, description: "User not found" },
     ],
   })
-  show({ res, params }: T.Context<{ params: { id: number } }>) {
-    const user = this.users.get(params.id);
+  show({ res, params }: T.Context<{ params: { id: string } }>) {
+    const user = this.users.get(+params.id);
     if (!user) {
       throw res.notFound("User not found");
     }
@@ -111,10 +111,10 @@ class UsersController {
     params,
     body,
   }: T.Context<{
-    params: { id: number };
+    params: { id: string };
     body: { name?: string; email?: string };
   }>) {
-    const user = this.users.get(params.id);
+    const user = this.users.get(+params.id);
     if (!user) {
       throw res.notFound("User not found");
     }
@@ -136,8 +136,8 @@ class UsersController {
       { status: 404, description: "User not found" },
     ],
   })
-  remove({ res, params }: T.Context<{ params: { id: number } }>) {
-    const deleted = this.users.delete(params.id);
+  remove({ res, params }: T.Context<{ params: { id: string } }>) {
+    const deleted = this.users.delete(+params.id);
     if (!deleted) {
       throw res.notFound("User not found");
     }
