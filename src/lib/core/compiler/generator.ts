@@ -18,7 +18,12 @@ type Route = {
   response: string; errors: string;
 };
 
-type Options = { folder: string; name: RegExp; output?: string };
+type Options = { 
+  folder: string; 
+  name: RegExp; 
+  output?: string;
+  exportName : string;
+};
 
 const normalizeType = (t: string): string => {
     return t
@@ -132,8 +137,12 @@ const parseType = (type: string): any => {
 };
 
 const resolveType = (type: Type): string => {
+  
   if (type.getSymbol()?.getName() === "Promise") {
-    type = type.getTypeArguments()[0];
+    const args = type.getTypeArguments();
+    if (args[0]) {
+      return resolveType(args[0]);
+    }
   }
 
   if (type.isString()) return "string";
@@ -143,81 +152,117 @@ const resolveType = (type: Type): string => {
   if (type.isUndefined()) return "undefined";
   if (type.isAny()) return "any";
   if (type.isUnknown()) return "unknown";
+  if (type.isNever()) return "never";
 
-  if (type.isStringLiteral() || type.isBooleanLiteral() || type.isNumberLiteral()) {
+
+  if (
+    type.isStringLiteral() ||
+    type.isBooleanLiteral() ||
+    type.isNumberLiteral()
+  ) {
     return type.getText();
   }
 
-  if (type.getText() === "Date" && type.getSymbol()?.getName() === "Date") {
+
+  if (
+    type.getSymbol()?.getName() === "Date"
+  ) {
     return "Date";
   }
 
-  if (type.getText().includes("TResponseError")) {
+  const normalizeImport = (text: string) =>
+    text.replace(
+      /import\(["'][^"']+["']\)\.([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)/g,
+      "$1"
+    );
 
+  // TResponseError handling
+  if (type.getText().includes("TResponseError")) {
     const mapping = type.isUnion()
-        ? type.getUnionTypes()
-        : [type];
+      ? type.getUnionTypes()
+      : [type];
 
     const response = mapping.find(t => {
       return t.isIntersection() &&
         t.getIntersectionTypes().some(i =>
-            i.getText().includes("TResponse")
+          i.getText().includes("TResponse")
         );
     });
 
     if (response) {
       const filtered = response.getIntersectionTypes().filter(t => {
-          const text = t.getText();
-          return !text.includes("Response") &&
-              !text.includes("TResponse");
+        const text = t.getText();
+
+        return (
+          !text.includes("Response") &&
+          !text.includes("TResponse")
+        );
       });
 
-      if (filtered[0] != null) {
-          return resolveType(filtered[0]);
+      if (filtered[0]) {
+        return resolveType(filtered[0]);
       }
     }
 
-    // return { ... } without res.json
+    // Return pure response without res.json
     const pureResponse = mapping[mapping.length - 1];
-    return resolveType(pureResponse);
+
+    return pureResponse
+      ? resolveType(pureResponse)
+      : "never";
   }
 
-  if (type.getText().includes("Response") && type.getText().includes("TResponse")) {
-
+  // TResponse intersection handling
+  if (
+    type.getText().includes("Response") &&
+    type.getText().includes("TResponse") &&
+    type.isIntersection()
+  ) {
     const filtered = type.getIntersectionTypes().filter(t => {
       const text = t.getText();
-      return !text.includes("Response") && !text.includes("TResponse");
-    })
-    if (filtered[0] == null) return "never";
+
+      return (
+        !text.includes("Response") &&
+        !text.includes("TResponse")
+      );
+    });
+
+    if (!filtered[0]) return "never";
+
     return resolveType(filtered[0]);
   }
 
   if (type.isUnion()) {
     const filtered = type
-        .getUnionTypes()
-        .filter(t => !t.isNull() && !t.isUndefined());
+      .getUnionTypes()
+      .filter(t => !t.isNull() && !t.isUndefined());
+
+    if (!filtered.length) return "never";
 
     return filtered
       .map(t => {
-        const text = t.getText();
-        if (text.startsWith("import")) return "{}";
-        const normalized = text.replace(
-          /import\(["'][^"']+["']\)\.([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)/g,
-          "$1"
-        );
-        return normalized
+        return normalizeImport(resolveType(t));
       })
       .join(" | ");
   }
 
+  if (type.isIntersection()) {
+    return type
+      .getIntersectionTypes()
+      .map(t => resolveType(t))
+      .filter(Boolean)
+      .join(" & ");
+  }
+
   if (type.isArray()) {
     const elementType = type.getArrayElementTypeOrThrow();
-    const text = elementType.getText();
-    const normalized = text.replace(
-      /import\(["'][^"']+["']\)\.([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)/g,
-      "$1"
-    );
-    return `${ normalized}[]`;
+    const resolved = resolveType(elementType);
+
+    return `${resolved.includes(" | ") ? `(${resolved})` : resolved}[]`;
+  }
+
+  if (type.isTuple()) {
+    return `[${type.getTupleElements().map(t => resolveType(t)).join(", ")}]`;
   }
 
   if (type.getProperties().length) {
@@ -225,34 +270,46 @@ const resolveType = (type: Type): string => {
     const obj: string[] = [];
 
     for (const prop of props) {
-  
-      const decl = prop.getDeclarations()[0];
+      const decl =
+        prop.getValueDeclaration() ??
+        prop.getDeclarations()[0] ??
+        type.getSymbol()?.getDeclarations()[0];
+
       if (!decl) continue;
 
       const propType = prop.getTypeAtLocation(decl);
       const text = propType.getText(decl);
       const key = prop.getName();
+
       let value = resolveType(propType);
 
-      if (/^\s*(\(.*\)\s*=>|function\b)/.test(value)) continue;
-
-      if (text.includes("[x: string]")) value = text;
-
-      const maybeOptional = value.includes(" | undefined");
-      if (maybeOptional) {
-        value = value.replace(" | undefined", "");
+      if (/^\s*(\(.*\)\s*=>|function\b)/.test(value)) {
+        continue;
       }
 
-      const optionalMarker = maybeOptional ? "?" : "";
+      if (text.includes("[x: string]")) {
+        value = normalizeImport(text);
+      }
+
+      const isOptional = prop.isOptional();
+
+      if (isOptional) {
+        value = value.replace(/\s*\|\s*undefined/g, "");
+      }
+
+      const optionalMarker = isOptional ? "?" : "";
+
       const keyStr = key.includes("-")
-        ? `"${key}${optionalMarker}": ${value}`
+        ? `"${key}"${optionalMarker}: ${value}`
         : `${key}${optionalMarker}: ${value}`;
+
       obj.push(keyStr);
     }
+
     return `{ ${obj.join("; ")} }`;
   }
 
-  return type.getText();
+  return normalizeImport(type.getText());
 };
 
 const resolveTypeErrorOnly = (type: Type): string => {
@@ -273,8 +330,9 @@ const resolveTypeErrorOnly = (type: Type): string => {
 };
 
 const formatExampleErrorsValue = (v: any): string => {
-  if (v === "never") return "[]";
+  if (v === "never" || Array.isArray(v)) return "[]";
   if(v == null) return "undefined"
+  
   return `[${v
     .replace(/\s*\|\s*/g, ", ")
     .replace(/;\s*(?=\w+\s*:)/g, ", ")
@@ -296,12 +354,23 @@ const extractPropertyType = (type: Type, key: string, node: ParameterDeclaration
   return resolved ?? "never";
 };
 
+const isEmptyObject = (v: unknown): boolean =>
+  v !== null &&
+  typeof v === 'object' &&
+  !Array.isArray(v) &&
+  Object.keys(v).length === 0;
+
 const formatExampleValue = (v: any): string => {
-  //@ts-ignore
-  if (v === {} || v === "{}" || v === null || v === "null") {
+  if (v === null || v === "null") {
     return v === "{}" ? "{}" : "null";
   }
-  if (v === undefined || v === "undefined") return "undefined";
+  if (v === undefined || v === "undefined") {
+    return "undefined";
+  }
+
+  if(isEmptyObject(v) || v === "{}"){
+    return "{}";
+  }
 
   if (typeof v === "string") {
     const t = normalizeType(v.trim());
@@ -356,7 +425,7 @@ const formatExampleValue = (v: any): string => {
   if (Array.isArray(v)) {
     if (!v.length) return "[]";
     const first = formatExampleValue(v[0]);
-    return `[\n  ${first},\n  ${first}\n]`;
+    return `[${first},${first}]`;
   }
 
   if (typeof v === "object") {
@@ -377,6 +446,10 @@ const transformMockData = (obj: any): any => {
   if (obj === null || typeof obj !== "object") return obj;
 
   const result: any = Array.isArray(obj) ? [] : {};
+
+  if(isEmptyObject(obj)) {
+    return "undefined";
+  }
 
   for (const key in obj) {
     if (!Object.prototype.hasOwnProperty.call(obj, key)) continue;
@@ -440,6 +513,8 @@ const transformMockData = (obj: any): any => {
     const mapped = mappings[value];
     result[key] = mapped ?? (!isNaN(Number(value)) ? Number(value) : "string");
   }
+
+  
 
   return result;
 };
@@ -629,7 +704,7 @@ export const generateRoutes = async (globalPrefix: string, options: Options): Pr
       files: ${c.files}
       headers: ${c.headers}
       response: ${c.response}
-      errors: ${c.errors}
+      errors: ${c.errors}[]
     }`).join("\n");
     return `\n  "${path}": {\n  ${methodBlock}\n  }`;
   }).join("\n");
@@ -663,9 +738,23 @@ export const generateRoutes = async (globalPrefix: string, options: Options): Pr
   }).join(",\n");
 
   
-  const baseRouter = await transformBaseContract('app');
+  const baseRouter = await transformBaseContract(options.exportName);
 
-  const baseRouterMapValues = Object.entries(baseRouter).map(([path, methods]) => {
+  const baseRouterMapTypes = Object.entries(baseRouter.types).map(([path, methods]) => {
+    const methodBlock = Object.entries(methods).map(([method, c]: any) => `
+    ${method}: {
+      params: ${c.params}
+      query: ${c.query}
+      body: ${c.body}
+      files: ${c.files}
+      headers: ${c.headers}
+      response: ${c.response}
+      errors: ${c.errors}
+    }`).join("\n");
+    return `\n  "${path}": {\n  ${methodBlock}\n  }`;
+  }).join("\n");
+
+  const baseRouterMapValues = Object.entries(baseRouter.values).map(([path, methods]) => {
     const methodBlock = Object.entries(methods as any).map(([method, c]: any) => `
     ${method}: {
       params: ${formatExampleValue(c.params)},
@@ -679,20 +768,29 @@ export const generateRoutes = async (globalPrefix: string, options: Options): Pr
     return `\n  "${path}": {\n  ${methodBlock}\n  }`;
   }).join(",\n");
 
+  const appRoutes = [
+    baseRouterMapValues,
+    routerMapValues
+  ].filter(Boolean).join(",\n");
+
+  const typeAppRoutes = [
+    baseRouterMapTypes,
+    routeMapTypes
+  ].filter(Boolean).join(",\n");
+
   const output = `// @ts-nocheck
 // AUTO GENERATED FILE
 // DO NOT EDIT
 // **Response values shown here are examples only.
 ${globalPrefix ? `// **The App is using the configuration:\n// globalPrefix: '${globalPrefix}'` : ""}
 export interface AppRoutes {
-${routeMapTypes}
+${typeAppRoutes}
 };
 
 export type AppRoute = keyof AppRoutes;
 
 export const appRoutes = {
-${baseRouterMapValues}
-${routerMapValues}
+${appRoutes}
 };
 `;
 
@@ -731,22 +829,95 @@ ${routerMapValues}
   return routes;
 };
 
-export const transformBaseContract = async (complie: string): Promise<any> => {
-  const project = new Project({
-    tsConfigFilePath: path.resolve(process.cwd(), "tsconfig.json"),
-  });
 
-  const entry = typeof Bun !== "undefined" ? Bun.main : require.main?.filename;
-  const filePath = path.resolve(entry!);
-  const source = project.getSourceFile(filePath)!;
-  const appDeclaration = source.getVariableDeclaration(complie)!;
-  const appType = appDeclaration.getType();
-  const contractProperty = appType.getProperty("baseContract")!;
-  const contractType = contractProperty.getTypeAtLocation(appDeclaration);
-
-  const typeText = contractType.getText();
-  const parsed = parseBaseContractTypeString(typeText);
-  const mock =  transformMockData(parsed);
+export const transformBaseContract = async (complie: string) => {
   
-  return mock;
+  try {
+
+    const project = new Project({
+      tsConfigFilePath: path.resolve(process.cwd(), "tsconfig.json"),
+    });
+
+    const entry = typeof Bun !== "undefined" ? Bun.main : require.main?.filename;
+    const filePath = path.resolve(entry!);
+    const source = project.getSourceFile(filePath)!;
+
+    const appDeclaration = source.getVariableDeclaration(complie);
+
+    if(appDeclaration == null) {
+      throw new Error(`Export "${complie}" not found in ${filePath}`);
+    }
+
+    const appType = appDeclaration.getType();
+
+    const contractProperty = appType.getProperty("baseContract");
+
+    if (!contractProperty) {
+      throw new Error(`Type "baseContract" not found in ${complie}`);
+    }
+
+    const contractType = contractProperty.getTypeAtLocation(appDeclaration);
+
+    const typeText = contractType.getText();
+
+    const routes: Record<string, any> = {};
+
+    for (const routeProperty of contractType.getProperties()) {
+      const routePath = routeProperty.getName();
+      const routeType = routeProperty.getTypeAtLocation(appDeclaration);
+
+      routes[routePath] = {};
+
+      for (const methodProperty of routeType.getProperties()) {
+        const methodName = methodProperty.getName();
+        const methodType = methodProperty.getTypeAtLocation(appDeclaration);
+
+        const extract = (key: string) => {
+          const property = methodType.getProperty(key);
+
+          if (!property) {
+            return "never";
+          }
+
+          const type = property.getTypeAtLocation(appDeclaration);
+          const text = type.getText();
+
+          if (text.includes("[x: string]")) return  "never";
+          if (!text || text.includes("undefined")) return "never";
+
+          const resolved = resolveType(type);
+          return resolved ?? "never";
+        };
+
+        routes[routePath][methodName] = {
+          params: extract("params"),
+          query: extract("query"),
+          body: extract("body"),
+          files: extract("files"),
+          headers: extract("headers"),
+          response: extract("response"),
+          errors: extract("errors") + "[]",
+        };
+      }
+    }
+
+    const parsed = parseBaseContractTypeString(typeText);
+    const values =  transformMockData(parsed);
+
+    return {
+      types: routes,
+      values,
+    };
+
+  } catch (err:any) {
+    console.log(
+      `\x1b[31m[CompileRoutes ERROR]\x1b[0m Failed to compile routes:\n` +
+      `Error: ${err instanceof Error ? err.message : String(err)}\n`
+    );
+    return {
+      types: {},
+      values : {},
+    };
+
+  }
 };

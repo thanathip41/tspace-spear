@@ -4,8 +4,9 @@ import {
 } from "./generator";
 export class Compiler {
     public async generateRoutes (globalPrefix: string , options: {
-        folder: string
-        name: RegExp
+        exportName : string;
+        folder: string;
+        name: RegExp;
     }) {
         return await generateRoutes(globalPrefix , options)
         .catch(_ => null)
