@@ -45,7 +45,7 @@ class ${className} {
   @Get("/:id")
   async show({
     params
-  }: T.Context<{ params: { id: number } }>) {
+  }: T.Context<{ params: { id: string } }>) {
     return { id: params.id };
   }
 
@@ -60,14 +60,14 @@ class ${className} {
   async update({
     params,
     body
-  }: T.Context<{ params: { id: number }; body: {} }>) {
+  }: T.Context<{ params: { id: string }; body: {} }>) {
     return { id: params.id, body };
   }
 
   @Delete("/:id")
   async remove({
     params
-  }: T.Context<{ params: { id: number } }>) {
+  }: T.Context<{ params: { id: string } }>) {
     return { id: params.id };
   }
 }

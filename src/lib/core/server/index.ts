@@ -64,7 +64,7 @@ class Spear<
     const TOptions extends T.Application = {}
 > {
 
-    private readonly _controllers ?: (new () => any)[] | { folder : string ,  name ?: RegExp, preRouteTypes ?: boolean};
+    private readonly _controllers ?: (new () => any)[] | { folder : string ,  name ?: RegExp };
     private readonly _middlewares ?: T.ContextHandler[] | { folder : string , name ?: RegExp};
     private readonly _router : FastRouter = new FastRouter(); 
     private readonly _parser = new ParserFactory();
@@ -105,7 +105,6 @@ class Spear<
             description : "This is a sample documentation",
             version : "1.0.0"
         },
-        complie : 'app'
     }
 
     private _swaggerSpecs : (T.Swagger.Spec & { path : string , method : string })[] = []
@@ -131,9 +130,12 @@ class Spear<
         }
     }
 
-    private _generatePreRouteTypes !: {
-        folder: string
-        name: RegExp
+    private _compileRoutes !: {
+        exportName : string;
+        controller : {
+            folder: string;
+            name: RegExp;
+        }
     }
 
     constructor(options:  
@@ -153,27 +155,6 @@ class Spear<
             this.useAdapter(this._adapter.server)
         }
         if(options.globalPrefix) this.useGlobalPrefix(options.globalPrefix);
-
-        // Ensure controllers is NOT an array and has the required shape
-        // before enabling automatic route generation (used for E2E typing).
-        const isValidControllerObject = 
-            this._controllers &&
-            !Array.isArray(this._controllers) &&
-            typeof this._controllers === "object" &&
-            "folder" in this._controllers &&
-            "name" in this._controllers &&
-            "preRouteTypes" in this._controllers &&
-            this._controllers.folder &&
-            this._controllers.name &&
-            this._controllers.preRouteTypes
-
-        if (isValidControllerObject) {
-            // Auto-generate route metadata for type-safe E2E usage;
-            this._generatePreRouteTypes = {
-                folder: this._controllers.folder!,
-                name: this._controllers.name!,
-            };
-        }
     }
 
     /**
@@ -216,11 +197,7 @@ class Spear<
      * ```
      */
     get contract() {
-        return {} as TPrettify<
-            TOptions["controllers"] extends { preRouteTypes?: true }
-                ? TRoutes & AppRoutes
-                : TRoutes
-        >
+        return {} as TPrettify<TRoutes & AppRoutes>
     }
 
     /**
@@ -293,6 +270,23 @@ class Spear<
         return this;
     }
 
+    public compileRoutes (options : {
+        exportName ?: string;
+        controller : {
+            folder: string;
+            name: RegExp;
+        }
+    }): this {
+        
+        this._compileRoutes =  {
+            exportName : options.exportName ?? 'app',
+            controller : options.controller
+        };
+
+        return this;
+    }
+
+
     /**
      * The 'use' method is used to add the middleware into the request pipeline.
      * 
@@ -306,22 +300,6 @@ class Spear<
         this._globalMiddlewares.push(middleware)
 
         return this
-    }
-
-    /**
-     * The 'usePreRouteTypes' method is used to create pre routes for e2e and swagger
-     * 
-     * @param {{object}} options options
-     * @property {string} options.folder
-     * @property {RegExp} options.name
-     * @returns {this}
-     */
-    public usePreRouteTypes (options : {
-        folder: string
-        name: RegExp
-    }): this {
-        this._generatePreRouteTypes = options;
-        return this;
     }
 
     /**
@@ -730,10 +708,14 @@ class Spear<
 
         const server = await this._createServer();
 
-        if(this._generatePreRouteTypes) {
+        if(this._compileRoutes) {
             await new Compiler().generateRoutes(
                 this._globalPrefix.path,
-                this._generatePreRouteTypes
+                {
+                    exportName : this._compileRoutes.exportName,
+                    folder : this._compileRoutes.controller.folder,
+                    name : this._compileRoutes.controller.name
+                }
             )
         }
 
@@ -760,20 +742,7 @@ class Spear<
                 this._onListeners.forEach(listener => listener());
 
                 if (this._swagger.use) {
-                    // const complie =
-                    // typeof this._swagger.complie === 'boolean'
-                    // ? this._swagger.complie === false
-                    // ? null
-                    // : 'app'
-                    // : this._swagger.complie;
-
-                    // const baseContract = complie == null 
-                    // ? {} 
-                    // : await new Compiler()
-                    // .transformBaseContract(complie);
-                    const baseContract = {}
-
-                    await this._swaggerHandler(baseContract);
+                    await this._swaggerHandler();
                 }
             },
         })
@@ -1782,19 +1751,7 @@ class Spear<
                     this._onListeners.forEach(listener => listener());
 
                     if (this._swagger.use) {
-                        const complie =
-                            typeof this._swagger.complie === 'boolean'
-                            ? this._swagger.complie === false
-                            ? null
-                            : 'app'
-                            : this._swagger.complie;
-
-                        const baseContract = complie == null 
-                            ? {} 
-                            : await new Compiler()
-                            .transformBaseContract(complie);
-
-                        await this._swaggerHandler(baseContract);
+                        await this._swaggerHandler();
                     }
                 },
             })
@@ -1911,7 +1868,7 @@ class Spear<
         return normalizedPath || '/';
     }
 
-    private async _swaggerHandler (baseContract = {}) : Promise<void> {
+    private async _swaggerHandler () : Promise<void> {
 
         const routes = (this.routers as unknown as { routes : any[]})
         .routes
@@ -1934,7 +1891,6 @@ class Spear<
             specs : this._swaggerSpecs,
             routes,
             globalPrefix: this._globalPrefix,
-            baseContract : baseContract
         })
 
         this._router.get(staticUrl, staticSwaggerHandler)
