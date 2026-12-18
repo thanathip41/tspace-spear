@@ -18,8 +18,6 @@ export interface ContextExtensions {
     body: TBody;
     query: TQuery;
     files: TFileUpload;
-
-    decorate: TDecorate;
 };
 
 type TServer = {
@@ -36,12 +34,10 @@ type TContext<
     Override extends Partial<
         Pick<
             ContextExtensions, 
-            "body" | "query" | "files" | "params" | "headers" | "decorate"
+            "body" | "query" | "files" | "params" | "headers"
         >
     > = {}
 > = Omit<ContextExtensions, keyof Override> & Override
-
-type TDecorate<T = Record<string, unknown>> = T
 
 type THeaders<T = Record<string, string | undefined>> = T
 
@@ -571,7 +567,7 @@ export type TRegisterRoute<
 export declare namespace T {
     type Context<
         O extends Partial<Pick<
-            ContextExtensions, "query" | "params" | "body" | "files" | "headers" | "decorate">
+            ContextExtensions, "query" | "params" | "body" | "files" | "headers">
         > = {}
     >                     = TContext<O>
     type Adapter          = TAdapter
