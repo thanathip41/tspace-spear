@@ -60,8 +60,9 @@ import {
  *   
  */
 class Spear<
-    const TRoutes = {}, 
-    const TOptions extends T.Application = {}
+    const TRoutes extends Record<string, unknown> = {}, 
+    const TOptions extends T.Application = {},
+    const TDecorations extends Record<string, unknown> = {}
 > {
 
     private readonly _controllers ?: (new () => any)[] | { folder : string ,  name ?: RegExp };
@@ -138,6 +139,8 @@ class Spear<
         }
     }
 
+    private _decorations: Record<string, unknown> = {};
+    
     constructor(options:  
         & T.Application 
         & TOptions 
@@ -255,6 +258,29 @@ class Spear<
      */
     get compiledContract() {
         return {} as TPrettify<AppRoutes>
+    }
+
+    get decorateContract() {
+        return {} as TDecorations;
+    }
+
+    public decorate<
+        const D extends Record<string, unknown>
+    >(
+        values: D
+    ): Spear<
+        TRoutes,
+        TOptions,
+        TDecorations & D
+    > {
+
+        Object.assign(this._decorations, values);
+
+        return this as unknown as Spear<
+            TRoutes,
+            TOptions,
+            TDecorations & D
+        >;
     }
 
     /**
@@ -861,14 +887,16 @@ class Spear<
         const Path extends `/${string}` | "*",
         const Handlers extends { 
             cb(
-                ctx: T.Context<{ params: TExtractParams<Path>}>, 
+                ctx: T.Context<{ 
+                    params: TExtractParams<Path>
+                } & { decorate: TDecorations }>, 
                 next: T.NextFunction
             ): any 
         }["cb"][]
     >(
         path: Path, 
         ...handlers: Handlers
-    ): Spear<TRegisterRoute<TRoutes, Path, "GET", Handlers>,TOptions> { 
+    ): Spear<TRegisterRoute<TRoutes, Path, "GET", Handlers>,TOptions,TDecorations> { 
 
         this._onListeners.push(() => {
             return this._router.get(
@@ -880,7 +908,7 @@ class Spear<
             );
         })
 
-        return this as Spear<TRegisterRoute<TRoutes, Path, "GET", Handlers>,TOptions>;
+        return this as Spear<TRegisterRoute<TRoutes, Path, "GET", Handlers>,TOptions,TDecorations>;
     }
 
     /**
@@ -896,14 +924,16 @@ class Spear<
         const Path extends `/${string}` | "*",
         const Handlers extends { 
             cb(
-                ctx: T.Context<{ params: TExtractParams<Path>}>, 
+                ctx: T.Context<{ 
+                    params: TExtractParams<Path>
+                } & { decorate: TDecorations }>, 
                 next: T.NextFunction
             ): any 
         }["cb"][]
     >(
         path: Path, 
         ...handlers: Handlers
-    ): Spear<TRegisterRoute<TRoutes, Path, "POST", Handlers>,TOptions> {
+    ): Spear<TRegisterRoute<TRoutes, Path, "POST", Handlers>,TOptions,TDecorations> {
         this._onListeners.push(() => {
             return this._router.post(
                 this._normalizePath(this._resolveGlobalPrefix({ path , method : 'post' }), path),  
@@ -914,7 +944,7 @@ class Spear<
             );
         })
 
-        return this as Spear<TRegisterRoute<TRoutes, Path, "POST", Handlers>,TOptions>;
+        return this as Spear<TRegisterRoute<TRoutes, Path, "POST", Handlers>,TOptions,TDecorations>;
     }
 
     /**
@@ -930,14 +960,16 @@ class Spear<
         const Path extends `/${string}` | "*",
         const Handlers extends { 
             cb(
-                ctx: T.Context<{ params: TExtractParams<Path>}>, 
+                ctx: T.Context<{ 
+                    params: TExtractParams<Path>
+                } & { decorate: TDecorations }>, 
                 next: T.NextFunction
             ): any 
         }["cb"][]
     >(
         path: Path, 
         ...handlers: Handlers
-    ): Spear<TRegisterRoute<TRoutes, Path, "PUT", Handlers>,TOptions> {
+    ): Spear<TRegisterRoute<TRoutes, Path, "PUT", Handlers>,TOptions,TDecorations> {
         this._onListeners.push(() => {
             return this._router.put(
                 this._normalizePath(this._resolveGlobalPrefix({ path , method : 'put' }), path), 
@@ -947,7 +979,7 @@ class Spear<
                 )
             );
         })
-        return this as Spear<TRegisterRoute<TRoutes, Path, "PUT", Handlers>,TOptions>;
+        return this as Spear<TRegisterRoute<TRoutes, Path, "PUT", Handlers>,TOptions,TDecorations>;
     }
 
     /**
@@ -963,14 +995,16 @@ class Spear<
         const Path extends `/${string}` | "*",
         const Handlers extends { 
             cb(
-                ctx: T.Context<{ params: TExtractParams<Path>}>, 
+                ctx: T.Context<{ 
+                    params: TExtractParams<Path>
+                } & { decorate: TDecorations }>, 
                 next: T.NextFunction
             ): any 
         }["cb"][]
     >(
         path: Path, 
         ...handlers: Handlers
-    ): Spear<TRegisterRoute<TRoutes, Path, "PATCH", Handlers>,TOptions> {
+    ): Spear<TRegisterRoute<TRoutes, Path, "PATCH", Handlers>,TOptions,TDecorations> {
         this._onListeners.push(() => {
             return this._router.patch(
                 this._normalizePath(this._resolveGlobalPrefix({ path , method : 'patch' }), path),  
@@ -980,7 +1014,7 @@ class Spear<
                 )
             );
         })
-        return this as Spear<TRegisterRoute<TRoutes, Path, "PATCH", Handlers>,TOptions>;
+        return this as Spear<TRegisterRoute<TRoutes, Path, "PATCH", Handlers>,TOptions,TDecorations>;
     }
 
     /**
@@ -996,14 +1030,16 @@ class Spear<
         const Path extends `/${string}` | "*",
         const Handlers extends { 
             cb(
-                ctx: T.Context<{ params: TExtractParams<Path>}>, 
+                ctx: T.Context<{ 
+                    params: TExtractParams<Path>
+                } & { decorate: TDecorations }>, 
                 next: T.NextFunction
             ): any 
         }["cb"][]
     >(
         path: Path, 
         ...handlers: Handlers
-    ): Spear<TRegisterRoute<TRoutes, Path, "DELETE", Handlers>,TOptions> {
+    ): Spear<TRegisterRoute<TRoutes, Path, "DELETE", Handlers>,TOptions,TDecorations> {
         this._onListeners.push(() => {
             return this._router.delete(
                 this._normalizePath(this._resolveGlobalPrefix({ path , method : 'delete' }), path), 
@@ -1013,7 +1049,7 @@ class Spear<
                 )
             );
         })
-        return this as Spear<TRegisterRoute<TRoutes, Path, "DELETE", Handlers>,TOptions>
+        return this as Spear<TRegisterRoute<TRoutes, Path, "DELETE", Handlers>,TOptions,TDecorations>
     }
 
     /**
@@ -1029,14 +1065,16 @@ class Spear<
         const Path extends `/${string}` | "*",
         const Handlers extends { 
             cb(
-                ctx: T.Context<{ params: TExtractParams<Path>}>, 
+                ctx: T.Context<{ 
+                    params: TExtractParams<Path>
+                } & { decorate: TDecorations }>, 
                 next: T.NextFunction
             ): any 
         }["cb"][]
     >(
         path: Path, 
         ...handlers: Handlers
-    ): Spear<TRegisterRoute<TRoutes, Path, "HEAD", Handlers>,TOptions> {
+    ): Spear<TRegisterRoute<TRoutes, Path, "HEAD", Handlers>,TOptions,TDecorations> {
         this._onListeners.push(() => {
             return this._router.head(
                 this._normalizePath(this._resolveGlobalPrefix({ path , method : 'head' }), path), 
@@ -1046,7 +1084,7 @@ class Spear<
                 )
             );
         })
-        return this as Spear<TRegisterRoute<TRoutes, Path, "HEAD", Handlers>,TOptions>
+        return this as Spear<TRegisterRoute<TRoutes, Path, "HEAD", Handlers>,TOptions,TDecorations>
     }
 
     /**
@@ -1062,14 +1100,16 @@ class Spear<
         const Path extends `/${string}` | "*",
         const Handlers extends { 
             cb(
-                ctx: T.Context<{ params: TExtractParams<Path>}>, 
+                ctx: T.Context<{ 
+                    params: TExtractParams<Path>
+                } & { decorate: TDecorations }>, 
                 next: T.NextFunction
             ): any 
         }["cb"][]
     >(
         path: Path, 
         ...handlers: Handlers
-    ): Spear<TRegisterRoute<TRoutes, Path, "OPTIONS", Handlers>,TOptions> {
+    ): Spear<TRegisterRoute<TRoutes, Path, "OPTIONS", Handlers>,TOptions,TDecorations> {
         this._onListeners.push(() => {
             return this._router.options(
                 this._normalizePath(this._resolveGlobalPrefix({ path , method : 'options' }), path), 
@@ -1079,7 +1119,7 @@ class Spear<
                 )
             );
         })
-        return this as Spear<TRegisterRoute<TRoutes, Path, "OPTIONS", Handlers>,TOptions>
+        return this as Spear<TRegisterRoute<TRoutes, Path, "OPTIONS", Handlers>,TOptions,TDecorations>
     }
 
     /**
@@ -1095,14 +1135,16 @@ class Spear<
         const Path extends `/${string}` | "*",
         const Handlers extends { 
             cb(
-                ctx: T.Context<{ params: TExtractParams<Path>}>, 
+                ctx: T.Context<{ 
+                    params: TExtractParams<Path>
+                } & { decorate: TDecorations }>, 
                 next: T.NextFunction
             ): any 
         }["cb"][]
     >(
         path: Path, 
         ...handlers: Handlers
-    ): Spear<TRegisterRoute<TRoutes, Path, "GET" | "POST" | "PUT" | "PATCH" | "DELETE", Handlers>,TOptions> {
+    ): Spear<TRegisterRoute<TRoutes, Path, "GET" | "POST" | "PUT" | "PATCH" | "DELETE", Handlers>,TOptions,TDecorations> {
         this._onListeners.push(() => {
             return this._router.all(
                 this._normalizePath(this._resolveGlobalPrefix({ path , method : 'all' }), path), 
@@ -1112,7 +1154,7 @@ class Spear<
                 )
             );
         })
-        return this as Spear<TRegisterRoute<TRoutes, Path, "GET" | "POST" | "PUT" | "PATCH" | "DELETE", Handlers>,TOptions>
+        return this as Spear<TRegisterRoute<TRoutes, Path, "GET" | "POST" | "PUT" | "PATCH" | "DELETE", Handlers>,TOptions,TDecorations>
     }
 
     private async _import(
@@ -1816,6 +1858,8 @@ class Spear<
             body    : body  ?? EMPTY_OBJECT,
             files   : files ?? EMPTY_OBJECT,
             cookies : cookies ?? EMPTY_OBJECT,
+
+            decorate   : this._decorations
 
         } as T.Context
     }

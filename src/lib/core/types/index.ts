@@ -8,17 +8,19 @@ import http, {
 import WebSocket from "ws";
 import net, { Socket } from 'net';
 
-export interface ContextExtensions  {
-  req     : TRequest
-  res     : TResponse
-  headers : THeaders
-  params  : TParams
-  cookies : TCookies
- 
-  body    : TBody
-  query   : TQuery
-  files   : TFileUpload
-}
+export type ContextExtensions = {
+    req: TRequest;
+    res: TResponse;
+    headers: THeaders;
+    params: TParams;
+    cookies: TCookies;
+
+    body: TBody;
+    query: TQuery;
+    files: TFileUpload;
+
+    decorate: TDecorate;
+};
 
 type TServer = {
     listen(
@@ -34,10 +36,12 @@ type TContext<
     Override extends Partial<
         Pick<
             ContextExtensions, 
-            "body" | "query" | "files" | "params" | "headers"
+            "body" | "query" | "files" | "params" | "headers" | "decorate"
         >
     > = {}
 > = Omit<ContextExtensions, keyof Override> & Override
+
+type TDecorate<T = Record<string, unknown>> = T
 
 type THeaders<T = Record<string, string | undefined>> = T
 
@@ -567,7 +571,7 @@ export type TRegisterRoute<
 export declare namespace T {
     type Context<
         O extends Partial<Pick<
-            ContextExtensions, "query" | "params" | "body" | "files" | "headers">
+            ContextExtensions, "query" | "params" | "body" | "files" | "headers" | "decorate">
         > = {}
     >                     = TContext<O>
     type Adapter          = TAdapter
