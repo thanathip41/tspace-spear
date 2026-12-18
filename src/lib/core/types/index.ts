@@ -8,7 +8,7 @@ import http, {
 import WebSocket from "ws";
 import net, { Socket } from 'net';
 
-export type ContextExtensions = {
+export interface ContextExtensions {
     req: TRequest;
     res: TResponse;
     headers: THeaders;
