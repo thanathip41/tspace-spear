@@ -611,17 +611,28 @@ const parseBaseContractTypeString = (input: string): Record<string, any> => {
   return parseType();
 };
 
+
+const safeResolve = <T>(fn: () => T, fallback: T, label: string): T => {
+  try {
+    return fn();
+  } catch (err: any) {
+    console.warn(`[generateRoutes] Skipped complex type at ${label}:`, err?.message || err);
+    return fallback;
+  }
+};
+
 export const generateRoutes = async (globalPrefix: string, options: Options): Promise<Route[] | void> => {
   const project = new Project({
     tsConfigFilePath: path.resolve(process.cwd(), "tsconfig.json"),
-    skipAddingFilesFromTsConfig: false,
+    skipAddingFilesFromTsConfig: true,
   });
 
+
   project.addSourceFilesAtPaths(path.join(options.folder, "**/*"));
+  
   const files = project.getSourceFiles();
 
   if (!files.length) {
-    console.log("No controller files found");
     return;
   }
 
@@ -644,9 +655,11 @@ export const generateRoutes = async (globalPrefix: string, options: Options): Pr
 
           const methodPath = decorator.getArguments()[0]?.getText().replace(/['"`]/g, "") || "";
           const fullPath = normalizePath(`${basePath}/${methodPath}`);
+          const label = `${filename} -> ${cls.getName()}.${method.getName()}`;
+
           const resultTyped = method.getReturnType();
-          const response = resolveType(resultTyped);
-          const errors = resolveTypeErrorOnly(resultTyped);
+          const response = safeResolve(() => resolveType(resultTyped), "any", `${label} (response)`);
+          const errors = safeResolve(() => resolveTypeErrorOnly(resultTyped), "never", `${label} (errors)`);
 
           let body = "never";
           let params = "never";
@@ -657,11 +670,11 @@ export const generateRoutes = async (globalPrefix: string, options: Options): Pr
           const firstParam = method.getParameters()[0];
           if (firstParam) {
             const type = firstParam.getType();
-            params = extractPropertyType(type, "params", firstParam);
-            query = extractPropertyType(type, "query", firstParam);
-            body = extractPropertyType(type, "body", firstParam);
-            files = extractPropertyType(type, "files", firstParam);
-            headers = extractPropertyType(type, "headers", firstParam);
+            params = safeResolve(() => extractPropertyType(type, "params", firstParam), "never", `${label} (params)`);
+            query = safeResolve(() => extractPropertyType(type, "query", firstParam), "never", `${label} (query)`);
+            body = safeResolve(() => extractPropertyType(type, "body", firstParam), "never", `${label} (body)`);
+            files = safeResolve(() => extractPropertyType(type, "files", firstParam), "never", `${label} (files)`);
+            headers = safeResolve(() => extractPropertyType(type, "headers", firstParam), "never", `${label} (headers)`);
             if (body === "Record<string, any>") body = "never";
           }
 
@@ -737,7 +750,6 @@ export const generateRoutes = async (globalPrefix: string, options: Options): Pr
     return `\n  "${path}": {\n  ${methodBlock}\n  }`;
   }).join(",\n");
 
-  
   const baseRouter = await transformBaseContract(options.exportName);
 
   const baseRouterMapTypes = Object.entries(baseRouter.types).map(([path, methods]) => {
@@ -829,7 +841,6 @@ ${appRoutes}
   return routes;
 };
 
-
 export const transformBaseContract = async (complie: string) => {
   
   try {
@@ -842,7 +853,7 @@ export const transformBaseContract = async (complie: string) => {
     const filePath = path.resolve(entry!);
     const source = project.getSourceFile(filePath)!;
 
-    const appDeclaration = source.getVariableDeclaration(complie);
+    const appDeclaration = source?.getVariableDeclaration(complie);
 
     if(appDeclaration == null) {
       throw new Error(`Export "${complie}" not found in ${filePath}`);
