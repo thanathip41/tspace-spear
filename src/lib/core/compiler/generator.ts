@@ -616,7 +616,6 @@ const safeResolve = <T>(fn: () => T, fallback: T, label: string): T => {
   try {
     return fn();
   } catch (err: any) {
-    console.warn(`[generateRoutes] Skipped complex type at ${label}:`, err?.message || err);
     return fallback;
   }
 };
