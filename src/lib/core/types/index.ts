@@ -18,6 +18,8 @@ export interface ContextExtensions {
     body: TBody;
     query: TQuery;
     files: TFileUpload;
+
+    // decorate : TDecorate;    
 };
 
 type TServer = {
@@ -38,6 +40,8 @@ type TContext<
         >
     > = {}
 > = Omit<ContextExtensions, keyof Override> & Override
+
+type TDecorate<T = Record<string, any>> = T;
 
 type THeaders<T = Record<string, string | undefined>> = T
 
@@ -588,10 +592,10 @@ export declare namespace T {
     type Server           = TServer
     type FileInput        = TFile
 
-    type Headers<T = Record<string, string  | undefined>>             = THeaders<T>
+    type Headers<T = Record<string, string  | undefined>>        = THeaders<T>
     type FileUpload<T = Record<string, TFile[] | undefined>>     = T
     type Cookies<T = Record<string, string | undefined>>         = TCookies<T>
-    type Params<T = Record<string, string | undefined>> = TParams<T>
+    type Params<T = Record<string, string | undefined>>          = TParams<T>
     type Query<T = Record<string, string  | undefined>>          = TQuery<T>
     type Body<T = Record<string, any>>                           = TBody<T>
     type WS = {

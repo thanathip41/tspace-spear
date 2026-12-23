@@ -888,8 +888,9 @@ class Spear<
         const Handlers extends { 
             cb(
                 ctx: T.Context<{ 
-                    params: TExtractParams<Path>
-                } & { decorate: TDecorations }>, 
+                    params: TExtractParams<Path>,
+                    decorate: TDecorations
+                }>, 
                 next: T.NextFunction
             ): any 
         }["cb"][]
@@ -925,8 +926,9 @@ class Spear<
         const Handlers extends { 
             cb(
                 ctx: T.Context<{ 
-                    params: TExtractParams<Path>
-                } & { decorate: TDecorations }>, 
+                    params: TExtractParams<Path>,
+                    decorate: TDecorations
+                }>, 
                 next: T.NextFunction
             ): any 
         }["cb"][]
@@ -961,8 +963,9 @@ class Spear<
         const Handlers extends { 
             cb(
                 ctx: T.Context<{ 
-                    params: TExtractParams<Path>
-                } & { decorate: TDecorations }>, 
+                    params: TExtractParams<Path>,
+                    decorate: TDecorations
+                }>, 
                 next: T.NextFunction
             ): any 
         }["cb"][]
@@ -996,8 +999,9 @@ class Spear<
         const Handlers extends { 
             cb(
                 ctx: T.Context<{ 
-                    params: TExtractParams<Path>
-                } & { decorate: TDecorations }>, 
+                    params: TExtractParams<Path>,
+                    decorate: TDecorations
+                }>, 
                 next: T.NextFunction
             ): any 
         }["cb"][]
@@ -1031,8 +1035,9 @@ class Spear<
         const Handlers extends { 
             cb(
                 ctx: T.Context<{ 
-                    params: TExtractParams<Path>
-                } & { decorate: TDecorations }>, 
+                    params: TExtractParams<Path>,
+                    decorate: TDecorations
+                }>, 
                 next: T.NextFunction
             ): any 
         }["cb"][]
@@ -1066,8 +1071,9 @@ class Spear<
         const Handlers extends { 
             cb(
                 ctx: T.Context<{ 
-                    params: TExtractParams<Path>
-                } & { decorate: TDecorations }>, 
+                    params: TExtractParams<Path>,
+                    decorate: TDecorations
+                }>, 
                 next: T.NextFunction
             ): any 
         }["cb"][]
@@ -1101,8 +1107,9 @@ class Spear<
         const Handlers extends { 
             cb(
                 ctx: T.Context<{ 
-                    params: TExtractParams<Path>
-                } & { decorate: TDecorations }>, 
+                    params: TExtractParams<Path>,
+                    decorate: TDecorations
+                }>, 
                 next: T.NextFunction
             ): any 
         }["cb"][]
@@ -1136,8 +1143,9 @@ class Spear<
         const Handlers extends { 
             cb(
                 ctx: T.Context<{ 
-                    params: TExtractParams<Path>
-                } & { decorate: TDecorations }>, 
+                    params: TExtractParams<Path>,
+                    decorate: TDecorations
+                }>, 
                 next: T.NextFunction
             ): any 
         }["cb"][]
